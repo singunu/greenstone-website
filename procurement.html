@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>조달정보 · G2B 식별번호 검색 — ㈜그린석재</title>
+<meta name="description" content="㈜그린석재 조달청 나라장터 식별번호 검색 — 석종·용도·마감·두께를 고르면 등록 식별번호를 바로 확인할 수 있습니다. 직접생산확인·단체표준 인증 보유.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23070809'/%3E%3Crect x='14' y='8' width='10' height='3.4' fill='%23F1EFEA'/%3E%3Crect x='10' y='14' width='14' height='3.4' fill='%23F1EFEA'/%3E%3Crect x='6' y='20' width='18' height='3.4' fill='%23F1EFEA'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./shared/fonts.css">
+<link rel="stylesheet" href="./common.css">
+<style>
+  .finder{ border:1px solid var(--edge); background:var(--slab); padding:clamp(20px,2.6vw,36px); }
+  .finder__row{ display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+  @media (max-width:820px){ .finder__row{ grid-template-columns:repeat(2,1fr); } }
+  .finder label{ display:block; }
+  .finder label span{
+    display:block; font-size:10.5px; font-weight:700; letter-spacing:.2em; color:var(--dust);
+    margin-bottom:8px;
+  }
+  .finder select{
+    width:100%; appearance:none; -webkit-appearance:none;
+    background:var(--void) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6'><path d='M1 1l4 4 4-4' stroke='%237C838B' fill='none'/></svg>") no-repeat right 14px center;
+    border:1px solid var(--edge); color:var(--bone);
+    font-family:inherit; font-size:14px; font-weight:500;
+    padding:13px 36px 13px 14px; cursor:pointer;
+  }
+  .finder select:focus-visible{ outline:2px solid var(--bone); outline-offset:2px; }
+  .finder__meta{ display:flex; justify-content:space-between; align-items:baseline; gap:14px; flex-wrap:wrap; margin:22px 0 10px; }
+  .finder__count{ font-size:12.5px; color:var(--dust); }
+  .finder__count b{ font-family:'SUIT',sans-serif; font-weight:800; color:var(--bone); font-size:15px; }
+  .finder__reset{ background:none; border:0; color:var(--dust); font-size:12px; cursor:pointer; font-family:inherit; text-decoration:underline; text-underline-offset:3px; }
+  .finder__reset:hover{ color:var(--bone); }
+  .g2btbl td.num{ font-family:'SUIT',sans-serif; font-weight:800; font-size:14px; color:var(--bone); letter-spacing:.02em; white-space:nowrap; }
+  .copy{
+    background:none; border:1px solid var(--edge); color:var(--ash); cursor:pointer;
+    font-family:inherit; font-size:11px; font-weight:600; letter-spacing:.06em;
+    padding:5px 12px; transition:background .25s,color .25s,border-color .25s; white-space:nowrap;
+  }
+  .copy:hover{ border-color:var(--ash); color:var(--bone); }
+  .copy.is-done{ background:var(--bone); color:var(--void); border-color:var(--bone); }
+  .finder__empty{
+    border:1px solid var(--edge); padding:26px; text-align:left;
+    font-size:13.5px; color:var(--ash); line-height:1.9;
+  }
+  .finder__empty b{ color:var(--bone); font-weight:600; }
+  .steps{ counter-reset:step; }
+  .steps .card{ position:relative; }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <a class="nav__brand" href="./">
+    <span class="nav__mark" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="nav__name">그린석재</span>
+  </a>
+  <nav class="nav__menu">
+    <a href="./company.html">회사소개</a>
+    <a href="./production.html">생산·설비</a>
+    <a href="./products.html">제품</a>
+    <a href="./procurement.html">조달정보</a>
+    <a href="./projects.html">실적·인증</a>
+    <a href="./contact.html">문의</a>
+  </nav>
+  <button class="nav__burger" id="burger" aria-label="메뉴 열기" aria-expanded="false"><i></i><i></i><i></i></button>
+</header>
+<div class="mnav" id="mnav" aria-hidden="true">
+  <nav>
+    <a href="./company.html">회사소개</a>
+    <a href="./production.html">생산·설비</a>
+    <a href="./products.html">제품</a>
+    <a href="./procurement.html">조달정보</a>
+    <a href="./projects.html">실적·인증</a>
+    <a href="./contact.html">문의</a>
+  </nav>
+  <p class="mnav__tel"><a href="tel:0315369330">031-536-9330</a></p>
+</div>
+
+<header class="phead">
+  <div class="phead__inner">
+    <p class="eyebrow">PROCUREMENT<em>조달정보</em></p>
+    <h1>나라장터에서 바로.</h1>
+    <p class="lede">
+      ㈜그린석재는 조달청 나라장터 등록업체입니다. 석종 · 마감 · 두께 조합별로
+      165개 식별번호가 등록되어 있어, 번호로 검색하면 규격 확인부터 계약까지 바로 진행됩니다.
+    </p>
+  </div>
+</header>
+
+<main>
+
+  <section class="sec">
+    <div class="sec__inner">
+      <header class="sec__head">
+        <p class="sec__no"><b>01</b>G2B FINDER</p>
+        <h2>식별번호 검색</h2>
+        <p class="sec__lede">석종 · 용도 · 마감 · 두께를 고르면 등록 식별번호가 바로 나옵니다. 번호를 복사해 나라장터 종합쇼핑몰에서 검색하세요.</p>
+      </header>
+
+      <div class="finder">
+        <div class="finder__row">
+          <label><span>석종</span>
+            <select id="fStone"><option value="">전체</option></select>
+          </label>
+          <label><span>용도</span>
+            <select id="fUse"><option value="">전체</option></select>
+          </label>
+          <label><span>마감</span>
+            <select id="fFinish"><option value="">전체</option></select>
+          </label>
+          <label><span>두께</span>
+            <select id="fT"><option value="">전체</option></select>
+          </label>
+        </div>
+        <div class="finder__meta">
+          <p class="finder__count"><b id="cnt">0</b> 건</p>
+          <div style="display:flex; gap:18px; align-items:baseline">
+            <button class="finder__reset" id="fReset" type="button">필터 초기화</button>
+            <a class="btn btn--sm" href="https://shop.g2b.go.kr" target="_blank" rel="noopener">나라장터 종합쇼핑몰 ↗</a>
+          </div>
+        </div>
+        <div class="tbl-wrap" id="resWrap" style="max-height:520px; overflow-y:auto">
+          <table class="tbl g2btbl">
+            <thead><tr><th>식별번호</th><th>석종</th><th>용도</th><th>마감</th><th>두께</th><th></th></tr></thead>
+            <tbody id="resBody"></tbody>
+          </table>
+        </div>
+        <div class="finder__empty" id="resEmpty" hidden></div>
+        <p class="note" style="margin-top:16px">
+          상주석은 나라장터 등록 현황 기준으로 표시됩니다. 등록되지 않은 조합은 유사 규격으로 안내해 드립니다 — 031-536-9330.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec__inner">
+      <header class="sec__head">
+        <p class="sec__no"><b>02</b>HOW TO</p>
+        <h2>조달 3단계</h2>
+      </header>
+      <div class="grid grid--3 steps">
+        <div class="card">
+          <p class="card__no">STEP 1</p>
+          <h3>식별번호 검색</h3>
+          <p>위 검색기에서 규격을 고르고, 나라장터 종합쇼핑몰에서 식별번호로 검색합니다.</p>
+        </div>
+        <div class="card">
+          <p class="card__no">STEP 2</p>
+          <h3>규격 · 견적 확인</h3>
+          <p>석종 · 마감 · 두께 규격을 확인하고, 견적은 031-536-9330으로 문의하세요.</p>
+        </div>
+        <div class="card">
+          <p class="card__no">STEP 3</p>
+          <h3>계약 · 납품</h3>
+          <p>계약 후 생산에 들어가며, 독립 품질관리부 검수를 거쳐 현장에 납품합니다.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec__inner">
+      <header class="sec__head">
+        <p class="sec__no"><b>03</b>ADDITIONAL</p>
+        <h2>부가가공 식별번호</h2>
+        <p class="sec__lede">홈파기 가공과 두께면 연마도 나라장터에 등록된 가공 품목입니다.</p>
+      </header>
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr><th>가공</th><th>식별번호</th><th>비고</th></tr></thead>
+          <tbody>
+            <tr><td><b>C자형 홈파기</b></td><td>22646556</td><td>자연석판석 부가가공</td></tr>
+            <tr><td><b>미끄럼방지 줄눈파기</b></td><td>22646557</td><td>보행 마찰 확보</td></tr>
+            <tr><td><b>L자형 홈파기</b></td><td>22646558</td><td>결합 · 배수</td></tr>
+            <tr><td><b>V자형 가공</b></td><td>22646559</td><td>줄눈 · 장식</td></tr>
+            <tr><td><b>두께면 연마</b></td><td>22869386 ~ 22869391</td><td>T25 ~ T100 · m 단가</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec__inner">
+      <header class="sec__head">
+        <p class="sec__no"><b>04</b>QUALIFICATION</p>
+        <h2>직접 생산하는 회사 — 국가가 확인합니다.</h2>
+        <p class="sec__lede">
+          직접생산확인은 유통업체가 아니라 직접 생산하는 업체임을 국가가 확인한 것으로,
+          조달 발주에서 핵심이 되는 자격입니다.
+        </p>
+      </header>
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr><th>인증</th><th>대상</th><th>번호</th><th>발급</th><th>유효기간</th></tr></thead>
+          <tbody>
+            <tr><td><b>직접생산확인</b></td><td>자연석판석</td><td>제2026-0603-00043호</td><td>한국중소벤처기업유통원</td><td>2026. 07. 17 ~ 2028. 07. 16</td></tr>
+            <tr><td><b>직접생산확인</b></td><td>화강석</td><td>제2026-0169-00137호</td><td>한국중소벤처기업유통원</td><td>2026. 06. 30 ~ 2028. 06. 29</td></tr>
+            <tr><td><b>단체표준 인증</b></td><td>자연석 판석</td><td>제21-03-4호 · SPS-KNIC 0004-0694</td><td>한국석재공업협동조합</td><td>2024. 08. 02 ~ 2027. 08. 01</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note" style="margin-top:18px">가격은 변동될 수 있어 게재하지 않습니다. 단가는 나라장터 종합쇼핑몰에서 확인하시거나 전화로 문의해 주세요.</p>
+    </div>
+  </section>
+
+</main>
+
+<section class="cta-band">
+  <div class="cta-band__inner">
+    <h2>규격 · 견적 확인<br>031-536-9330</h2>
+    <p>석종 · 용도 · 마감 · 두께를 알려주시면 해당 식별번호와 납기를 회신해 드립니다.</p>
+    <div class="cta">
+      <a class="btn btn--solid" href="tel:0315369330">031-536-9330</a>
+      <a class="btn" href="./contact.html">문의 안내</a>
+    </div>
+  </div>
+</section>
+
+<footer class="foot">
+  <div class="foot__inner">
+    <div class="foot__grid">
+      <div><span>FACTORY</span><p>경기도 포천시 일동면 청지로 45</p></div>
+      <div><span>HQ</span><p>강원특별자치도 철원군 갈말읍 명성로 74</p></div>
+      <div><span>TEL / FAX</span><p>031-536-9330~1 / 031-536-9332</p></div>
+      <div><span>BUSINESS</span><p>㈜그린석재 · 대표이사 임만혁<br>사업자등록번호 127-86-02350</p></div>
+    </div>
+    <nav class="foot__nav">
+      <a href="./">홈</a>
+      <a href="./company.html">회사소개</a>
+      <a href="./production.html">생산·설비</a>
+      <a href="./products.html">제품</a>
+      <a href="./procurement.html">조달정보</a>
+      <a href="./projects.html">실적·인증</a>
+      <a href="./contact.html">문의</a>
+      <a href="./board.html">문의 게시판</a>
+    </nav>
+    <p class="foot__copy">© GREEN STONE CO., LTD. All rights reserved.</p>
+  </div>
+</footer>
+
+<script src="./data.js"></script>
+<script src="./site.js"></script>
+<script>
+(function(){
+  var DATA = window.G2B_DATA || [];
+  var STONE_ORDER = ['포천석','가평석','고흥석','마천석','상주석','부가가공'];
+  var USE_ORDER = ['건축용','보차도용','부가가공'];
+  var FIN_ORDER = ['연마','버너','잔(도두락)다듬','줄다듬','혹두기'];
+
+  var elStone = document.getElementById('fStone'),
+      elUse   = document.getElementById('fUse'),
+      elFin   = document.getElementById('fFinish'),
+      elT     = document.getElementById('fT'),
+      body    = document.getElementById('resBody'),
+      cnt     = document.getElementById('cnt'),
+      wrap    = document.getElementById('resWrap'),
+      empty   = document.getElementById('resEmpty');
+
+  function uniq(rows, key, order){
+    var s = [];
+    rows.forEach(function(r){ var v = r[key]; if (v && s.indexOf(v) < 0) s.push(v); });
+    if (order) s.sort(function(a,b){
+      var ia = order.indexOf(a), ib = order.indexOf(b);
+      return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+    });
+    else s.sort(function(a,b){ return parseFloat(a) - parseFloat(b); });
+    return s;
+  }
+  function match(r, skip){
+    if (skip !== 'stone' && elStone.value && r.stone !== elStone.value) return false;
+    if (skip !== 'use'   && elUse.value   && r.use   !== elUse.value)   return false;
+    if (skip !== 'fin'   && elFin.value   && r.finish!== elFin.value)   return false;
+    if (skip !== 't'     && elT.value     && r.t     !== elT.value)     return false;
+    return true;
+  }
+  function fillSelect(el, values, fmt){
+    var cur = el.value;
+    el.length = 1; // '전체'만 남긴다
+    values.forEach(function(v){
+      var o = document.createElement('option');
+      o.value = v; o.textContent = fmt ? fmt(v) : v;
+      el.appendChild(o);
+    });
+    if (values.indexOf(cur) >= 0) el.value = cur;
+  }
+  function render(){
+    fillSelect(elStone, uniq(DATA.filter(function(r){ return match(r,'stone'); }), 'stone', STONE_ORDER));
+    fillSelect(elUse,   uniq(DATA.filter(function(r){ return match(r,'use');   }), 'use',   USE_ORDER));
+    fillSelect(elFin,   uniq(DATA.filter(function(r){ return match(r,'fin');   }), 'finish', FIN_ORDER));
+    fillSelect(elT,     uniq(DATA.filter(function(r){ return match(r,'t');     }), 't'), function(v){ return 'T' + v; });
+
+    var rows = DATA.filter(function(r){ return match(r); });
+    rows.sort(function(a,b){
+      var s = STONE_ORDER.indexOf(a.stone) - STONE_ORDER.indexOf(b.stone); if (s) return s;
+      var u = USE_ORDER.indexOf(a.use) - USE_ORDER.indexOf(b.use); if (u) return u;
+      var f = FIN_ORDER.indexOf(a.finish) - FIN_ORDER.indexOf(b.finish); if (f) return f;
+      return parseFloat(a.t) - parseFloat(b.t);
+    });
+    cnt.textContent = rows.length;
+    body.innerHTML = '';
+    if (!rows.length){
+      wrap.hidden = true; empty.hidden = false;
+      var msg = '<b>해당 조합은 나라장터에 등록되어 있지 않습니다.</b><br>';
+      if (elStone.value === '가평석' && elUse.value === '보차도용'){
+        msg += '가평석은 보차도용 등록이 없습니다. 보차도용 판석은 포천석 · 고흥석 · 마천석으로 대응합니다.<br>';
+      }
+      msg += '유사 규격을 안내해 드립니다 — <b>031-536-9330</b>';
+      empty.innerHTML = msg;
+      return;
+    }
+    wrap.hidden = false; empty.hidden = true;
+    var frag = document.createDocumentFragment();
+    rows.forEach(function(r){
+      var tr = document.createElement('tr');
+      tr.innerHTML =
+        '<td class="num">' + r.g2b + '</td>' +
+        '<td>' + r.stone + '</td>' +
+        '<td>' + r.use + '</td>' +
+        '<td>' + r.finish + '</td>' +
+        '<td>' + (r.t ? 'T' + r.t : '—') + '</td>' +
+        '<td style="text-align:right"><button class="copy" type="button" data-n="' + r.g2b + '">복사</button></td>';
+      frag.appendChild(tr);
+    });
+    body.appendChild(frag);
+  }
+
+  [elStone, elUse, elFin, elT].forEach(function(el){ el.addEventListener('change', render); });
+  document.getElementById('fReset').addEventListener('click', function(){
+    [elStone, elUse, elFin, elT].forEach(function(el){ el.value = ''; });
+    render();
+  });
+  document.addEventListener('click', function(e){
+    var b = e.target.closest && e.target.closest('.copy');
+    if (!b) return;
+    var n = b.getAttribute('data-n');
+    function done(){
+      b.classList.add('is-done'); b.textContent = '복사됨';
+      setTimeout(function(){ b.classList.remove('is-done'); b.textContent = '복사'; }, 1400);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(n).then(done, function(){ fallback(); });
+    } else fallback();
+    function fallback(){
+      var ta = document.createElement('textarea');
+      ta.value = n; document.body.appendChild(ta); ta.select();
+      try{ document.execCommand('copy'); done(); }catch(_){}
+      document.body.removeChild(ta);
+    }
+  });
+  render();
+})();
+</script>
+</body>
+</html>

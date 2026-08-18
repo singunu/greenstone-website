@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>제품 — ㈜그린석재</title>
+<meta name="description" content="㈜그린석재 제품 — 포천석·가평석·고흥석·마천석 국내석 4종, 표면마감 6종(연마·혼드·버너·잔다듬·줄다듬·혹두기), 맞춤 석물. 건축용 T25~100 · 보차도용 T30~150.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23070809'/%3E%3Crect x='14' y='8' width='10' height='3.4' fill='%23F1EFEA'/%3E%3Crect x='10' y='14' width='14' height='3.4' fill='%23F1EFEA'/%3E%3Crect x='6' y='20' width='18' height='3.4' fill='%23F1EFEA'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./shared/fonts.css">
+<link rel="stylesheet" href="./common.css">
+<style>
+  .stone{ border:1px solid var(--edge); background:var(--slab); }
+  .stone__swatch{ height:120px; position:relative; }
+  .stone__swatch::after{
+    content:''; position:absolute; inset:0; opacity:.16; mix-blend-mode:multiply;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/></filter><rect width='120' height='120' filter='url(%23n)'/></svg>");
+  }
+  .stone__body{ padding:clamp(20px,2.4vw,30px); }
+  .stone__body h3{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; }
+  .stone__body h3 em{
+    font-style:normal; font-size:9.5px; font-weight:700; letter-spacing:.16em;
+    color:var(--dust); border:1px solid var(--edge); padding:2px 7px;
+  }
+  .stone__body > p{ margin-top:10px; font-size:13px; color:var(--ash); line-height:1.9; }
+  .stone .spec{ margin-top:18px; }
+  .swatch-note{ margin-top:18px; }
+  .finish{ border:1px solid var(--edge); background:var(--slab); padding:clamp(18px,2vw,26px); }
+  .finish b.no{ font-family:'SUIT',sans-serif; font-size:11px; font-weight:800; color:var(--dust); letter-spacing:.14em; display:block; margin-bottom:12px; }
+  .finish h3 em{ font-style:normal; font-size:10px; font-weight:600; letter-spacing:.16em; color:var(--dust); margin-left:8px; }
+  .finish p{ margin-top:8px; font-size:12.5px; color:var(--ash); line-height:1.85; }
+  .finish .tag{ display:block; margin-top:12px; padding-top:10px; border-top:1px solid var(--edge); font-size:11px; color:var(--dust); }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <a class="nav__brand" href="./">
+    <span class="nav__mark" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="nav__name">그린석재</span>
+  </a>
+  <nav class="nav__menu">
+    <a href="./company.html">회사소개</a>
+    <a href="./production.html">생산·설비</a>
+    <a href="./products.html">제품</a>
+    <a href="./procurement.html">조달정보</a>
+    <a href="./projects.html">실적·인증</a>
+    <a href="./contact.html">문의</a>
+  </nav>
+  <button class="nav__burger" id="burger" aria-label="메뉴 열기" aria-expanded="false"><i></i><i></i><i></i></button>
+</header>
+<div class="mnav" id="mnav" aria-hidden="true">
+  <nav>
+    <a href="./company.html">회사소개</a>
+    <a href="./production.html">생산·설비</a>
+    <a href="./products.html">제품</a>
+    <a href="./procurement.html">조달정보</a>
+    <a href="./projects.html">실적·인증</a>
+    <a href="./contact.html">문의</a>
+  </nav>
+  <p class="mnav__tel"><a href="tel:0315369330">031-536-9330</a></p>
+</div>
+
+<header class="phead">
+  <div class="phead__inner">
+    <p class="eyebrow">PRODUCTS<em>제품</em></p>
+    <h1>국내석 4종 · 표면마감 6종<br>맞춤 석물까지.</h1>
+    <p class="lede">
+      건축용 판재, 보차도용 판석, 맞춤 석물 — 세 제품군을 국내 화강석 4종으로 생산합니다.
+      전 규격이 조달청 나라장터에 식별번호로 등록되어 있습니다.
+    </p>
+  </div>
+</header>
+
+<main>
+
+  <section class="sec">
+    <div class="sec__inner">
+      <header class="sec__head">
+        <p class="sec__no"><b>01</b>LINE-UP</p>
+        <h2>제품 3분류</h2>
+      </header>
+      <div class="grid grid--3">
+        <div class="card">
+          <p class="card__no">PRODUCT 01</p>
+          <h3>판재</h3>
+          <p>건축 내 · 외장 벽체, 바닥, 계단.</p>
+          <span class="tag">T25 ~ T100 · 연마 · 버너 · 잔다듬 · 줄다듬 · 혹두기</span>
+        </div>
+        <div class="card">
+          <p class="card__no">PRODUCT 02</p>
+          <h3>보차도 판석</h3>
+          <p>보도 · 차도 포장. 미끄럼 저항 기준(KS F 2375)에 대응합니다.</p>
+          <span class="tag">T30 ~ T150 · 버너 · 잔다듬</span>
+        </div>
+        <div class="card">
+          <p class="card__no">PRODUCT 03</p>
+          <h3>맞춤 석물</h3>
+          <p>벤치 · 볼라드 · 표지석 · 계단재 — 도면 기준 제작.</p>
+          <span class="tag">절단 · 모서리 · 홈 가공</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec__inner">
+      <header class="sec__head">
+        <p class="sec__no"><b>02</b>STONE</p>
+        <h2>국내석 4종</h2>
+        <p class="sec__lede">모두 국내 산지의 화강석입니다. 같은 공정, 같은 검수 기준으로 생산합니다.</p>
+      </header>
+      <div class="grid grid--2">
+        <div class="stone">
+          <div class="stone__swatch" style="background:linear-gradient(160deg,#BBB8B0,#A9A69E)"></div>
+          <div class="stone__body">
+            <h3>포천석 <em>회백색류 · POCHEON</em></h3>
+            <p>밝고 안정적인 회백색 — 장석이 백색과 분홍색을 띠어 맑은 빛깔을 냅니다.
+               관급 납품 비중이 가장 큰 대표 국내 화강석으로, 외장 · 바닥 · 계단 · 조경까지 가장 널리 쓰입니다.</p>
+            <dl class="spec">
+              <div><dt>건축용 두께</dt><dd>T25 · 30 · 40 · 50 · 80 · 100</dd></div>
+              <div><dt>보차도용 두께</dt><dd>T30 ~ T150</dd></div>
+              <div><dt>등록 마감</dt><dd>연마 · 버너 · 잔(도두락)다듬 · 줄다듬 · 혹두기</dd></div>
+              <div><dt>산지</dt><dd>경기 포천 <em>확보 산지</em></dd></div>
+            </dl>
+          </div>
+        </div>
+        <div class="stone">
+          <div class="stone__swatch" style="background:linear-gradient(160deg,#CBC9C3,#BAB8B2)"></div>
+          <div class="stone__body">
+            <h3>가평석 <em>회백색류 · GAPYEONG</em></h3>
+            <p>장석이 백색인 뽀얀 회백색 — 백색 계열 마감에 가장 잘 어울리는 국내석입니다.
+               외벽 · 경관 · 바닥에 쓰이며, 서귀포 시에나리조트 외장 · 포장에 납품했습니다.</p>
+            <dl class="spec">
+              <div><dt>건축용 두께</dt><dd>T25 · 30 · 40 · 50 · 80 · 100</dd></div>
+              <div><dt>보차도용</dt><dd>등록 없음 <em>포천석 등으로 대응</em></dd></div>
+              <div><dt>등록 마감</dt><dd>연마 · 버너 · 잔(도두락)다듬 · 줄다듬 · 혹두기</dd></div>
+              <div><dt>산지</dt><dd>경기 가평</dd></div>
+            </dl>
+          </div>
+        </div>
+        <div class="stone">
+          <div class="stone__swatch" style="background:linear-gradient(160deg,#63666B,#53565B)"></div>
+          <div class="stone__body">
+            <h3>고흥석 <em>검회색류 · GOHEUNG</em></h3>
+            <p>짙고 단정한 회흑색 — 공간의 윤곽을 잡는 무게감이 있어 밝은 석재와의 대비에 쓰입니다.
+               압축강도 실측 173~201 MPa. LG 여의도 트윈타워 광장 포장 · 계단 · 옹벽에 납품했습니다.</p>
+            <dl class="spec">
+              <div><dt>건축용 두께</dt><dd>T25 · 30 · 40 · 50 · 80 · 100</dd></div>
+              <div><dt>보차도용 두께</dt><dd>T30 ~ T150</dd></div>
+              <div><dt>등록 마감</dt><dd>연마 · 버너 · 잔(도두락)다듬 · 줄다듬 · 혹두기</dd></div>
+              <div><dt>산지</dt><dd>전남 고흥</dd></div>
+            </dl>
+          </div>
+        </div>
+        <div class="stone">
+          <div class="stone__swatch" style="background:linear-gradient(160deg,#2E3033,#232527)"></div>
+          <div class="stone__body">
+            <h3>마천석 <em>흑색류 · MACHEON</em></h3>
+            <p>운모가 주를 이루는 깊은 흑색 — 가장 어두운 국내석으로, 계단 · 옹벽과
+               내외장 포인트 마감에 쓰입니다. T10 박판(연마)이 별도 등록되어 있습니다.</p>
+            <dl class="spec">
+              <div><dt>건축용 두께</dt><dd>T10 · 25 · 30 · 40 · 50 · 80 · 100 <em>T10은 연마만</em></dd></div>
+              <div><dt>보차도용 두께</dt><dd>T30 ~ T150</dd></div>
+              <div><dt>등록 마감</dt><dd>연마 · 버너 · 잔(도두락)다듬 · 줄다듬 · 혹두기</dd></div>
+              <div><dt>산지</dt><dd>경남 함양 마천</dd></div>
+            </dl>
+          </div>
+        </div>
+      </div>
+      <p class="note swatch-note">위 색상 띠는 화면용 색상 가이드입니다. 실물 질감 · 색상은 샘플로 확인하실 수 있습니다 — 031-536-9330.</p>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec__inner">
+      <header class="sec__head">
+        <p class="sec__no"><b>03</b>FINISH</p>
+        <h2>표면마감 6종</h2>
+        <p class="sec__lede">연마기 · 버너기 · 잔다듬기를 보유하고, 용도에 따라 여섯 가지 마감을 적용합니다.</p>
+      </header>
+      <div class="grid grid--3">
+        <div class="finish">
+          <b class="no">F · 01</b>
+          <h3>연마 <em>POLISHED</em></h3>
+          <p>물을 뿌리며 갈아내는 광택 마감. 원석보다 짙은 색을 띠고 오염이 가장 적습니다.</p>
+          <span class="tag">실내 바닥 · 벽체</span>
+        </div>
+        <div class="finish">
+          <b class="no">F · 02</b>
+          <h3>혼드 <em>HONED</em></h3>
+          <p>연마 과정을 중간에서 멈춘 무광. 빛 반사가 부담스러운 공간에서 광택의 단점을 보완합니다.</p>
+          <span class="tag">실내 · 상판</span>
+        </div>
+        <div class="finish">
+          <b class="no">F · 03</b>
+          <h3>버너 <em>FLAMED</em></h3>
+          <p>고열로 표면을 튀겨낸 거친 질감. 미끄럽지 않아 외부 바닥의 기본 마감입니다.</p>
+          <span class="tag">외부 바닥 · 계단</span>
+        </div>
+        <div class="finish">
+          <b class="no">F · 04</b>
+          <h3>잔다듬 <em>BUSH HAMMERED</em></h3>
+          <p>일정한 타격으로 새긴 질감. 버너보다 전체적으로 밝은 느낌을 냅니다.</p>
+          <span class="tag">보차도 · 외부 포장</span>
+        </div>
+        <div class="finish">
+          <b class="no">F · 05</b>
+          <h3>줄다듬 <em>LINE CHISELED</em></h3>
+          <p>결 방향의 줄무늬 질감. 벽체 포인트와 경관 요소에 리듬을 만듭니다.</p>
+          <span class="tag">벽체 포인트 · 경관</span>
+        </div>
+        <div class="finish">
+          <b class="no">F · 06</b>
+          <h3>혹두기 <em>ROCK FACED</em></h3>
+          <p>쪼갠 면을 살린 자연 질감. 돌의 원형이 가장 강하게 남습니다.</p>
+          <span class="tag">옹벽 · 조경</span>
+        </div>
+      </div>
+      <div class="tbl-wrap" style="margin-top:28px">
+        <table class="tbl">
+          <thead><tr><th>상황</th><th>추천 마감</th><th>이유</th></tr></thead>
+          <tbody>
+            <tr><td><b>외부</b></td><td>버너 · 잔다듬 · 혹두기</td><td>마찰력과 내후성이 우선</td></tr>
+            <tr><td><b>실내</b></td><td>연마 · 혼드</td><td>질감과 색상의 균일함이 우선</td></tr>
+            <tr><td><b>부위별 조합</b></td><td>동일 석종 내 마감 조합</td><td>계단 디딤판 연마 + 챌판 버너처럼 부위별 분리 가능</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note" style="margin-top:18px">조달청 등록 명칭은 “잔(도두락)다듬”입니다. 일반 소개에서는 “잔다듬”으로 줄여 씁니다.</p>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec__inner">
+      <header class="sec__head">
+        <p class="sec__no"><b>04</b>CUSTOM</p>
+        <h2>맞춤 석물 — 도면 · 견적 협의 제작</h2>
+        <p class="sec__lede">벤치, 볼라드, 표지석, 화분 · 경관석, 계단 · 두겁석을 도면 치수 기준으로 제작합니다.</p>
+      </header>
+      <div class="grid grid--2">
+        <div>
+          <h3 style="margin-bottom:14px">품목 5종</h3>
+          <ul class="chips">
+            <li>벤치 — 직선 · 곡선 · 일체형</li>
+            <li>볼라드 — 원형 · 사각 · 모따기</li>
+            <li>표지석 — 각인 별도 협의</li>
+            <li>화분 · 경관석</li>
+            <li>계단 · 두겁석</li>
+          </ul>
+        </div>
+        <dl class="spec">
+          <div><dt>i. 절단</dt><dd>직선 · 사선 · 형상 절단 — 도면 치수 기준</dd></div>
+          <div><dt>ii. 모서리 가공</dt><dd>모따기 · 라운드 · 면접기 — 안전과 마감선</dd></div>
+          <div><dt>iii. 홈 가공</dt><dd>V자 · L자 · C자형 홈 · 미끄럼방지 줄눈 <em>조달 등록 가공</em></dd></div>
+          <div><dt>iv. 검수</dt><dd>품질관리부 — 치수 · 질감 · 색상 독립 검수</dd></div>
+          <div><dt>v. 출고 · 납품</dt><dd>현장 일정 협의 — 파렛트 결속 · 직접 관리</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec__inner">
+      <header class="sec__head">
+        <p class="sec__no"><b>05</b>SPEC</p>
+        <h2>규격 요약</h2>
+      </header>
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr><th>석종</th><th>건축용 두께</th><th>보차도용 두께</th><th>건축용 마감</th><th>보차도 마감</th></tr></thead>
+          <tbody>
+            <tr><td><b>포천석</b></td><td>T25 · 30 · 40 · 50 · 80 · 100</td><td>T30 ~ T150</td><td>연마 · 버너 · 잔다듬 · 줄다듬 · 혹두기</td><td>버너 · 잔다듬</td></tr>
+            <tr><td><b>가평석</b></td><td>T25 · 30 · 40 · 50 · 80 · 100</td><td>—</td><td>연마 · 버너 · 잔다듬 · 줄다듬 · 혹두기</td><td>—</td></tr>
+            <tr><td><b>고흥석</b></td><td>T25 · 30 · 40 · 50 · 80 · 100</td><td>T30 ~ T150</td><td>연마 · 버너 · 잔다듬 · 줄다듬 · 혹두기</td><td>버너 · 잔다듬</td></tr>
+            <tr><td><b>마천석</b></td><td>T10 · 25 · 30 · 40 · 50 · 80 · 100</td><td>T30 ~ T150</td><td>연마 · 버너 · 잔다듬 · 줄다듬 · 혹두기</td><td>버너 · 잔다듬</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note" style="margin-top:18px">보차도용 두께 전 규격 — T30 · 40 · 50 · 60 · 70 · 80 · 100 · 150 (8종)</p>
+    </div>
+  </section>
+
+</main>
+
+<section class="cta-band">
+  <div class="cta-band__inner">
+    <h2>필요하신 규격의<br>식별번호를 바로 찾아보세요.</h2>
+    <p>석종 · 용도 · 마감 · 두께를 고르면 나라장터 식별번호를 확인할 수 있습니다.</p>
+    <div class="cta">
+      <a class="btn btn--solid" href="./procurement.html">식별번호 검색</a>
+      <a class="btn" href="tel:0315369330">031-536-9330</a>
+    </div>
+  </div>
+</section>
+
+<footer class="foot">
+  <div class="foot__inner">
+    <div class="foot__grid">
+      <div><span>FACTORY</span><p>경기도 포천시 일동면 청지로 45</p></div>
+      <div><span>HQ</span><p>강원특별자치도 철원군 갈말읍 명성로 74</p></div>
+      <div><span>TEL / FAX</span><p>031-536-9330~1 / 031-536-9332</p></div>
+      <div><span>BUSINESS</span><p>㈜그린석재 · 대표이사 임만혁<br>사업자등록번호 127-86-02350</p></div>
+    </div>
+    <nav class="foot__nav">
+      <a href="./">홈</a>
+      <a href="./company.html">회사소개</a>
+      <a href="./production.html">생산·설비</a>
+      <a href="./products.html">제품</a>
+      <a href="./procurement.html">조달정보</a>
+      <a href="./projects.html">실적·인증</a>
+      <a href="./contact.html">문의</a>
+      <a href="./board.html">문의 게시판</a>
+    </nav>
+    <p class="foot__copy">© GREEN STONE CO., LTD. All rights reserved.</p>
+  </div>
+</footer>
+
+<script src="./site.js"></script>
+</body>
+</html>
