@@ -528,9 +528,11 @@ const core = (() => {
   return m;
 })();
 
-/* ============ 건물 본체 — 고전 파사드 문법 ============
-   기단 → 기둥열(필라스터) → 창문 밴드 → 코니스 → 파라펫 → 옥탑.
-   모든 평면은 0.01 이상 이격 (z-fighting 차단). */
+/* ============ 건물 본체 — 석재 타워 ============
+   하부 6단 = 조각 36장이 도킹하는 피처 존(전면 4×6 · 측면 2×6).
+   상부 4단 = 같은 문법의 타워 연장 — 조각이 낮은 상가가 아니라
+   고층 타워의 기단부 외장이 된다. 크라운(코브 라이트·금속 두겁·마스트)과
+   파사드 상향등이 완성 장면을 만든다. 모든 평면 0.01+ 이격. */
 const arch = new THREE.Group();
 scene.add(arch);
 
@@ -538,8 +540,13 @@ const stoneMat = new THREE.MeshStandardMaterial({
   map: albedo, bumpMap: bumpM, bumpScale: .02,
   color: 0xe8e8e4, roughness: .5, metalness: 0, envMapIntensity: .8,
 });
+const stoneMatA = stoneMat.clone(); stoneMatA.color.set(0xdededa);   // 층별 미세 톤 변화
 const glassCap = new THREE.MeshStandardMaterial({ color: 0x101318, roughness: .5, metalness: .3 });
 const coreMat  = new THREE.MeshStandardMaterial({ color: 0x14171b, roughness: .6, metalness: .1 });
+const metalMat = new THREE.MeshStandardMaterial({ color: 0x161a20, roughness: .34, metalness: .85, envMapIntensity: 1.1 });
+
+const UPN  = 4;                          // 상부 층수
+const TOP2 = TOPY + UPN*PITCH;           // 타워 정점 (크라운 하단)
 
 const riseParts = [];
 const glowParts = [];
@@ -550,59 +557,110 @@ function rise(mesh, h, d0, d1, mat){
 }
 function box(w,h,d, x,y,z, mat){ const m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), mat); m.position.set(x,y,z); return m; }
 
-/* 코어 */
-{
-  const h = TOPY - GROUND;
-  rise(box(4.78, h, 2.36, 0, GROUND + h/2, FZ - .04 - 1.18, coreMat), h + .6, 0, .42);
-}
-/* 유리 커튼월 5단 — 밴드·면마다 전용 창문 텍스처 (층별로 점등 패턴이 다르다) */
-for (let i = 0; i < 5; i++){
-  const front = glassBandMat(15, .40 + i*.06);
+/* 유리 밴드 — 밴드 메시에 3D 멀리언(인스턴스)을 자식으로 붙여 입체감을 준다 */
+function glassBand(y, litBase, withSideMul){
+  const front = glassBandMat(15, litBase);
   const back  = glassBandMat(15, .48);
   const sideL = glassBandMat(8,  .46);
-  const sideR = glassBandMat(8,  .38 + i*.07);
+  const sideR = glassBandMat(8,  litBase + .05);
   const band = new THREE.Mesh(
     new THREE.BoxGeometry(4.84, .68, 2.42),
     [sideR, sideL, glassCap, glassCap, front, back]   // +x −x +y −y +z −z
   );
-  band.position.set(0, BASE + i*PITCH + .95, .92);
-  rise(band, 2.4, .34 + i*.05, .62 + i*.05);
-  const d0 = .64 + i*.06, d1 = Math.min(1, d0 + .14);   // 아래층부터 차례로 점등
-  for (const mt of [front, back, sideL, sideR]) glowParts.push({ mat: mt, max: 1.6, d0, d1 });
+  band.position.set(0, y, .92);
+  const nF = 16, nS = withSideMul ? 9 : 0;
+  const im = new THREE.InstancedMesh(new THREE.BoxGeometry(.055, .66, .10), metalMat, nF + nS);
+  const m4 = new THREE.Matrix4();
+  for (let i = 0; i < nF; i++){
+    m4.makeTranslation(-2.42 + i*(4.84/15), 0, 1.20);
+    im.setMatrixAt(i, m4);
+  }
+  for (let i = 0; i < nS; i++){
+    m4.makeRotationY(Math.PI/2);
+    m4.setPosition(2.40, 0, -1.21 + i*(2.42/8));
+    im.setMatrixAt(nF + i, m4);
+  }
+  im.instanceMatrix.needsUpdate = true;
+  band.add(im);
+  return band;
 }
-/* 창턱 — 필라스터 사이 4구간, 파사드에 깊이를 준다 */
+function bandGlow(band, max, d0){
+  const mats = band.material;
+  const d1 = Math.min(1, d0 + .12);
+  for (const mt of [mats[4], mats[5], mats[0], mats[1]]) glowParts.push({ mat: mt, max, d0, d1 });
+}
+
+/* 코어 */
+{
+  const h = TOP2 - GROUND;
+  rise(box(4.78, h, 2.36, 0, GROUND + h/2, FZ - .04 - 1.18, coreMat), h + .6, 0, .40);
+}
+/* 하부 유리 커튼월 5단 — 피처 존(조각 도킹 자리) 사이 */
 for (let i = 0; i < 5; i++){
+  const band = glassBand(BASE + i*PITCH + .95, .40 + i*.05, false);
+  rise(band, 2.4, .30 + i*.04, .54 + i*.04);
+  bandGlow(band, 1.6, .58 + i*.05);
+}
+/* 상부 4단 — 석재 밴드 + 유리 밴드가 같은 리듬으로 연장 */
+for (let i = 0; i < UPN; i++){
+  rise(box(4.84, 1.2, 2.42, 0, BASE + (6 + i)*PITCH, .92, i % 2 ? stoneMatA : stoneMat),
+       2.6, .50 + i*.07, .72 + i*.07);
+  const band = glassBand(BASE + (5 + i)*PITCH + .95, .34 + i*.05, true);
+  rise(band, 2.5, .48 + i*.07, .70 + i*.07);
+  bandGlow(band, 1.5, .70 + i*.06);
+}
+/* 창턱 — 전 층 */
+for (let i = 0; i < 5 + UPN; i++){
   const y = BASE + i*PITCH + .55;
   for (const sx of [-1.83, -.61, .61, 1.83])
-    rise(box(1.02, .07, .12, sx, y, 2.20, stoneMat), 2.2, .36 + i*.05, .60 + i*.05);
+    rise(box(1.02, .07, .12, sx, y, 2.20, stoneMat), 2.2, .32 + i*.03, .54 + i*.03);
 }
-/* 필라스터 — 정면 3열 + 모서리 2열, 수직 리듬 */
+/* 필라스터 — 정면 3열 + 모서리 2열, 기단부터 크라운까지 한 호흡 */
 {
-  const h = TOPY - (BASE - .60);
+  const h = TOP2 - (BASE - .60);
   for (const px of [-1.22, 0, 1.22])
-    rise(box(.16, h, .10, px, BASE - .60 + h/2, FZ + .06, stoneMat), h + .8, .30, .62);
+    rise(box(.16, h, .10, px, BASE - .60 + h/2, FZ + .06, stoneMat), h + .8, .28, .60);
   for (const px of [-2.36, 2.36])
-    rise(box(.22, h, .14, px, BASE - .60 + h/2, FZ + .04, stoneMat), h + .8, .34, .66);
+    rise(box(.24, h, .16, px, BASE - .60 + h/2, FZ + .04, stoneMat), h + .8, .32, .64);
 }
-/* 기단 */
-rise(box(5.0, .62, 2.5, 0, GROUND + .31, .93, stoneMat), 1.2, 0, .3);
-/* 입구 — 양측 석재 잼 + 유리문 + 캐노피 */
+/* 기단 — 2단 스텝 */
+rise(box(5.14, .62, 2.56, 0, GROUND + .31, .93, stoneMat), 1.2, 0, .26);
+rise(box(5.34, .16, 2.74, 0, GROUND + .08, .93, stoneMat), 1.0, 0, .20);
+/* 입구 — 깊은 리세스 + 양측 잼 + 유리 로비 + 캐노피(하부 발광) */
 {
-  rise(box(.18, 1.0, .14, -1.32, GROUND + .5, FZ + .10, stoneMat), 1.4, .55, .82);
-  rise(box(.18, 1.0, .14,  1.32, GROUND + .5, FZ + .10, stoneMat), 1.4, .55, .82);
+  rise(box(2.9, 1.15, .30, 0, GROUND + .55, FZ - .18, coreMat), 1.5, .52, .78);
+  rise(box(.20, 1.1, .18, -1.38, GROUND + .55, FZ + .10, stoneMat), 1.4, .55, .82);
+  rise(box(.20, 1.1, .18,  1.38, GROUND + .55, FZ + .10, stoneMat), 1.4, .55, .82);
   const lobbyMat = glassBandMat(6, .95);
-  const door = box(2.4, .95, .07, 0, GROUND + .48, FZ + .09, lobbyMat);
+  const door = box(2.5, 1.0, .07, 0, GROUND + .50, FZ + .02, lobbyMat);
   rise(door, 1.3, .58, .84);
-  glowParts.push({ mat: lobbyMat, max: 2.2, d0: .80, d1: 1 });
-  rise(box(2.9, .09, .72, 0, GROUND + 1.06, FZ + .22, stoneMat), 1.5, .62, .88);
+  glowParts.push({ mat: lobbyMat, max: 2.4, d0: .80, d1: 1 });
+  rise(box(3.2, .10, .84, 0, GROUND + 1.16, FZ + .26, stoneMat), 1.5, .62, .88);
+  const canGlow = new THREE.MeshStandardMaterial({ color: 0x0c0d0f, emissive: 0xffdfae, emissiveIntensity: 0 });
+  rise(box(3.0, .03, .70, 0, GROUND + 1.10, FZ + .26, canGlow), 1.5, .64, .90);
+  glowParts.push({ mat: canGlow, max: 1.1, d0: .82, d1: 1 });
 }
-/* 코니스 — 돌출 처마 */
-rise(box(5.26, .16, 2.66, 0, TOPY + .08, .92, stoneMat), 1.4, .60, .85);
-/* 파라펫 벽 + 두겁 */
-rise(box(4.90, .50, 2.40, 0, TOPY + .41, .92, stoneMat), 1.5, .68, .90);
-rise(box(5.02, .10, 2.52, 0, TOPY + .71, .92, stoneMat), 1.6, .72, .94);
-/* 옥탑 — 실루엣 변화 */
-rise(box(2.2, .62, 1.4, -.7, TOPY + 1.07, .55, coreMat), 1.8, .74, .96);
+/* 크라운 — 코브 라이트 + 코니스 + 파라펫 + 금속 두겁 + 셋백 옥탑 + 마스트 */
+{
+  const coveMat = new THREE.MeshStandardMaterial({ color: 0x0c0d0f, emissive: 0xffe2b8, emissiveIntensity: 0 });
+  rise(box(4.96, .06, 2.50, 0, TOP2 + .03, .92, coveMat), 1.4, .84, .97);
+  glowParts.push({ mat: coveMat, max: .8, d0: .88, d1: 1 });
+  rise(box(5.30, .18, 2.70, 0, TOP2 + .14, .92, stoneMat), 1.4, .82, .95);
+  rise(box(4.90, .52, 2.40, 0, TOP2 + .50, .92, stoneMat), 1.5, .86, .97);
+  rise(box(5.04, .10, 2.54, 0, TOP2 + .81, .92, metalMat), 1.6, .88, .98);
+  rise(box(2.6, .72, 1.5, -.6, TOP2 + 1.22, .55, coreMat), 1.8, .90, 1);
+  rise(box(.08, .74, .08, 1.6, TOP2 + 1.23, .30, metalMat), 2.0, .92, 1);
+}
+/* 파사드 상향등 — 기단에서 석재를 스치며 올라가는 웜 라이트 (조명색만 허용) */
+const upLights = [];
+for (const sx of [-1.7, 1.7]){
+  /* 파사드에 바짝 붙여 수직으로 쏘는 그레이징 광 — 석재 요철이 살고 하부가 밝다 */
+  const sp = new THREE.SpotLight(0xffe9c9, 0, 34, .30, .70, 1.35);
+  sp.position.set(sx, GROUND + .05, FZ + 1.05);
+  sp.target.position.set(sx * .92, TOP2, FZ + .2);
+  arch.add(sp); arch.add(sp.target);
+  upLights.push(sp);
+}
 
 /* ============ 석종 쇼케이스 — 어둠 속 별도 무대 ============ */
 const SHOW_Y = 40;
@@ -636,9 +694,9 @@ const key = new THREE.DirectionalLight(0xfff2df, 4.6);
 key.position.set(-5.0, 7.2, 5.6);
 key.castShadow = true;
 key.shadow.mapSize.set(lowTier ? 512 : 1024, lowTier ? 512 : 1024);
-key.shadow.camera.near = 1; key.shadow.camera.far = 60;
+key.shadow.camera.near = 1; key.shadow.camera.far = 80;
 key.shadow.camera.left = -12; key.shadow.camera.right = 12;
-key.shadow.camera.top = 14;   key.shadow.camera.bottom = -8;
+key.shadow.camera.top = 22;   key.shadow.camera.bottom = -8;
 key.shadow.bias = -0.0012;
 key.shadow.normalBias = 0.03;   // 변위 지오메트리 이음선의 섀도 아크네 방지
 scene.add(key);
@@ -696,7 +754,7 @@ if (!reduced && forcedP === null){
   import('./shared/vendor/lenis.min.js').then(() => {
     const L = window.Lenis;
     if (!L) return;
-    lenis = new L({ duration: 1.1, smoothWheel:true, wheelMultiplier:.9, touchMultiplier:1.6 });
+    lenis = new L({ duration: 1.0, smoothWheel:true, wheelMultiplier:.9, touchMultiplier:1.6 });
   }).catch(() => {});
 }
 
@@ -741,7 +799,7 @@ new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { threshold:0
 /* 초기 자전을 목표(-0.54)에서 살짝 벗어나게 — 로드 직후 미세한 도킹 회전.
    ?p 검증 모드에서는 0(기존과 동일)으로 두어 스크린샷 비교를 깨지 않는다. */
 const cur = { px:0, py:0, spin: forcedP !== null ? 0 : -0.40 };
-let last = -1, shown = false, prevY = 0;
+let last = -1, shown = false, prevY = 0, lastDir = 1;
 function damp(a,b,l,dt){ return b + (a-b) * Math.exp(-l*dt); }
 
 /* 로더 — 실제 마일스톤(폰트·지연 텍스처) 기반 진행률 + 원석 도착 연출 */
@@ -779,13 +837,24 @@ function frame(now){
   const spreadK = smooth(clamp01(u - 8));
   const drift   = clamp01(u - 6) * (1 - diveK);
 
-  /* ---- 스냅 ---- */
-  const vel = dt > 0 ? Math.abs(scrollY - prevY) / dt : 0;
+  /* ---- 스냅 — 입력이 멎으면 진행 방향 쪽 섹션으로 "확정" 도킹 ----
+     이전(가까운 곳에, 저속일 때만)은 섹션 중간에 어정쩡하게 서는 일이 잦았다.
+     지금은 모든 제스처가 반드시 한 섹션 경계에서 끝난다:
+     내려가던 중엔 14%만 넘겨도 다음 섹션, 올라가던 중엔 이전 섹션. */
+  const dy = scrollY - prevY;
+  if (Math.abs(dy) > .8) lastDir = dy > 0 ? 1 : -1;
+  const vel = dt > 0 ? Math.abs(dy) / dt : 0;
   prevY = scrollY;
-  if (lenis && snapArmed && now - lastInput > 380 && vel < 60){
-    let nearest = offs[0], best = Infinity;
-    for (const o of offs){ const d = Math.abs(scrollY - o); if (d < best){ best = d; nearest = o; } }
-    if (best > 6) lenis.scrollTo(nearest, { duration:.9, easing: t => 1 - Math.pow(1-t,3), lock:false });
+  if (lenis && snapArmed && now - lastInput > 240 && vel < 320){
+    let i = 0;
+    for (let k = 0; k < offs.length; k++) if (scrollY >= offs[k]) i = k;
+    const a = offs[i], b = i + 1 < offs.length ? offs[i+1] : a;
+    const frac = b > a ? (scrollY - a) / (b - a) : 0;
+    const target = lastDir > 0 ? (frac > .14 ? b : a) : (frac < .86 ? a : b);
+    /* 마지막 섹션(문의·푸터) 안에서는 자유 스크롤 — 시작점으로 끌어올리지 않는다 */
+    const inLast = i === offs.length - 1 && target === a && scrollY > a + 6;
+    if (!inLast && Math.abs(scrollY - target) > 6)
+      lenis.scrollTo(target, { duration:.75, easing: t => 1 - Math.pow(1-t,4), lock:false });
     snapArmed = false;
   }
 
@@ -832,8 +901,9 @@ function frame(now){
   for (const gp of glowParts){
     gp.mat.emissiveIntensity = gp.max * easeInOutCubic(clamp01((bk - gp.d0) / Math.max(.01, gp.d1 - gp.d0)));
   }
-  scene.fog.density = mix(.030, .013, bk);
+  scene.fog.density = mix(.030, .011, bk);
   finale.intensity  = bk * 1.25;
+  for (const sp of upLights) sp.intensity = bk * 110;   // 파사드 상향등 — 완성과 함께 점등
   rim.intensity     = mix(2.8, 2.3, clamp01(stageF));   // 히어로 — 윤곽광을 키워 배경과 분리
 
   /* ---- 석종 쇼케이스 ---- */
@@ -868,10 +938,10 @@ function frame(now){
     _cp.set(0, mix(4.6,1.1,k), mix(10.0,5.6,k));
     _la.set(0, mix(-.9,-1.4,k), mix(-.6,-2.6,k));
   } else {
-    /* 건물 조립 — 물러나며 살짝 아래에서 올려다본다 */
+    /* 건물 조립 — 물러나며 살짝 아래에서 타워 전체를 올려다본다 */
     const k = stageF - 5;
-    _cp.set(mix(0,6.6,k), mix(1.1,-.4,k), mix(5.6,17.0,k));
-    _la.set(0, mix(-1.4,4.9,k), mix(-2.6,1.0,k));
+    _cp.set(mix(0,9.0,k), mix(1.1,.2,k), mix(5.6,30.5,k));
+    _la.set(0, mix(-1.4,8.8,k), mix(-2.6,.8,k));
   }
 
   if (drift > 0){
