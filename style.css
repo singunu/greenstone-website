@@ -321,6 +321,25 @@ html.mnav-lock{ overflow:hidden; }
   font-size:10.5px; color:var(--dust); font-variant-numeric:tabular-nums;
 }
 
+/* ---------- 히어로 타이포 등장 — 로더가 걷히며 스태거 리빌 ----------
+   .hero-pre는 인라인 스크립트가 즉시 부여(JS 꺼진 환경에선 안 붙어 항상 보임),
+   .hero-in은 로더 완료 시 main.js가 부여(백스톱 타이머 3s 포함). */
+@media (prefers-reduced-motion: no-preference){
+  body.hero-pre:not(.hero-in) .ch--hero :is(.eyebrow, h1, .lede, .hint){ opacity:0; }
+  body.hero-in .ch--hero .eyebrow{ animation:heroRise .9s  cubic-bezier(.22,.61,.21,1) 0s   both; }
+  body.hero-in .ch--hero h1{      animation:heroTitle 1.1s cubic-bezier(.22,.61,.21,1) .12s both; }
+  body.hero-in .ch--hero .lede{   animation:heroRise .9s  cubic-bezier(.22,.61,.21,1) .38s both; }
+  body.hero-in .ch--hero .hint{   animation:heroRise .9s  cubic-bezier(.22,.61,.21,1) .8s  both; }
+}
+@keyframes heroRise{
+  from{ opacity:0; transform:translateY(26px); }
+  to{ opacity:1; transform:none; }
+}
+@keyframes heroTitle{
+  from{ opacity:0; transform:translateY(34px); clip-path:inset(0 0 100% 0); }
+  to{ opacity:1; transform:none; clip-path:inset(0 0 -12% 0); }
+}
+
 /* ---------- 챕터 텍스트 리빌 — 스냅과 함께 도킹되는 느낌 ---------- */
 @supports (animation-timeline: view()){
   @media (prefers-reduced-motion: no-preference){

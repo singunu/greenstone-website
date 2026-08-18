@@ -49,13 +49,16 @@ function can3D(){
   return true;
 }
 
-if (!can3D()){ canvas.remove(); loadEl.classList.add('is-done'); }
+if (!can3D()){ canvas.remove(); loadEl.classList.add('is-done'); document.body.classList.add('hero-in'); }
 else boot();
 
 function boot(){
 
 /* 디버그 플래그 — ?nobloom (블룸 없이 원본 렌더) */
 const DBG = new URLSearchParams(location.search);
+
+/* 저사양 티어 — can3D는 통과했지만 코어가 적은 터치 기기: 해상도·섀도만 낮춘다 */
+const lowTier = matchMedia('(pointer: coarse)').matches && (navigator.hardwareConcurrency || 8) < 8;
 
 /* ============ 결정적 노이즈 ============ */
 function hash3(x,y,z){ const n = Math.sin(x*127.1 + y*311.7 + z*74.7)*43758.5453; return n - Math.floor(n); }
@@ -147,7 +150,79 @@ function granite({ base, blotch, light, pink, mid, dark, darkP }, size = 1024){
   t.anisotropy = 8;
   return t;
 }
-/* 범프는 저주파 전용 — 고주파를 물리면 노멀이 산란돼 조명이 죽는다 */
+/* 운모 스파클 roughnessMap — 화강석의 국소 저조도 반점.
+   기저 ≈ .88(224), 점 = 낮은 조도(반짝임). material.roughness는 1.0으로 두고
+   기저 거칠기를 맵에 인코딩한다 (roughness × map = 유효 거칠기). */
+function sparkleTex(size = 512){
+  const c = document.createElement('canvas'); c.width = c.height = size;
+  const x = c.getContext('2d');
+  x.fillStyle = '#ededed'; x.fillRect(0,0,size,size);
+  for (let i = 0; i < 2600; i++){
+    const px = Math.random()*size, py = Math.random()*size, r = .5 + Math.random()*1.1;
+    const v = 40 + Math.random()*50;
+    x.fillStyle = `rgba(${v},${v},${v},${.5 + Math.random()*.5})`;
+    x.beginPath(); x.arc(px,py,r,0,Math.PI*2); x.fill();
+  }
+  for (let i = 0; i < 60; i++){
+    const px = Math.random()*size, py = Math.random()*size, r = 8 + Math.random()*26;
+    const g = x.createRadialGradient(px,py,0,px,py,r);
+    g.addColorStop(0, 'rgba(150,150,150,.35)'); g.addColorStop(1, 'rgba(224,224,224,0)');
+    x.fillStyle = g; x.beginPath(); x.arc(px,py,r,0,Math.PI*2); x.fill();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  return t;
+}
+
+/* 원석 디테일 노멀맵 — three.js는 normalMap이 있으면 bumpMap을 무시하므로
+   (normal_fragment_maps의 #elif) 저주파 블롭 + 중간 주파 입자를 하나의
+   하이트필드로 합성해 노멀맵 1장으로 굽는다.
+   ⚠️ 고주파는 조명을 죽인다(§5.7) — 중간 주파까지만, 블러 후 변환. */
+function stoneNormalTex(size = 512){
+  const c = document.createElement('canvas'); c.width = c.height = size;
+  const x = c.getContext('2d');
+  x.fillStyle = '#808080'; x.fillRect(0,0,size,size);
+  x.filter = 'blur(3px)';
+  for (let i = 0; i < 140; i++){
+    const r = 26 + Math.random()*82, px = Math.random()*size, py = Math.random()*size;
+    const g = x.createRadialGradient(px,py,0,px,py,r);
+    const v = Math.random() < .5 ? 40 : 210;
+    g.addColorStop(0, `rgba(${v},${v},${v},.42)`); g.addColorStop(1, 'rgba(128,128,128,0)');
+    x.fillStyle = g; x.beginPath(); x.arc(px,py,r,0,Math.PI*2); x.fill();
+  }
+  x.filter = 'blur(1px)';
+  for (let i = 0; i < 2200; i++){
+    const r = 2 + Math.random()*5, v = Math.random() < .5 ? 96 : 160;
+    x.fillStyle = `rgba(${v},${v},${v},.30)`;
+    x.beginPath(); x.arc(Math.random()*size, Math.random()*size, r, 0, Math.PI*2); x.fill();
+  }
+  x.filter = 'none';
+  const img = x.getImageData(0,0,size,size);
+  const nc = document.createElement('canvas'); nc.width = nc.height = size;
+  const nctx = nc.getContext('2d');
+  const outImg = nctx.createImageData(size,size);
+  const hAt = (X,Y) => img.data[(((Y+size)%size)*size + ((X+size)%size))*4] / 255;
+  const S = 2.2;
+  for (let y = 0; y < size; y++){
+    for (let px = 0; px < size; px++){
+      const gx = (hAt(px+1,y) - hAt(px-1,y)) * S;
+      const gy = (hAt(px,y+1) - hAt(px,y-1)) * S;
+      const inv = 1/Math.hypot(gx,gy,1);
+      const o = (y*size+px)*4;
+      outImg.data[o]   = Math.round((-gx*inv*.5+.5)*255);
+      outImg.data[o+1] = Math.round((-gy*inv*.5+.5)*255);
+      outImg.data[o+2] = Math.round((inv*.5+.5)*255);
+      outImg.data[o+3] = 255;
+    }
+  }
+  nctx.putImageData(outImg,0,0);
+  const t = new THREE.CanvasTexture(nc);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  return t;
+}
+
+/* 범프는 저주파 전용 — 고주파를 물리면 노멀이 산란돼 조명이 죽는다
+   (건물 석재·쇼케이스 타일용 — 원석 재질은 위의 노멀맵을 쓴다) */
 function bumpTex(size = 512){
   const c = document.createElement('canvas'); c.width = c.height = size;
   const x = c.getContext('2d');
@@ -211,12 +286,27 @@ function glassBandMat(cols, litRatio){
   });
 }
 
-/* 석종 4종 */
+/* 석종 4종 — 히어로에 필요한 포천석만 즉시 생성.
+   나머지 3종(각 1024px, 타원 2.6만 회)은 첫 프레임 이후 idle 체인에서 생성해
+   첫 페인트 전 메인 스레드 블로킹을 줄인다 (쇼케이스는 u≥8에서야 보인다). */
 const albedo = granite({ base:'#bfc0bb', blotch:[164,64], light:[206,48], pink:.20, mid:[160,44], dark:[50,34], darkP:.13 });     // 포천석
-const texGap = granite({ base:'#c5c7c1', blotch:[172,56], light:[208,30], pink:.10, mid:[172,38], dark:[76,30], darkP:.07 });     // 가평석 — 뽀얀 회백 (블룸 한계 아래로)
-const texGoh = granite({ base:'#6e7173', blotch:[104,44], light:[148,40], pink:0,   mid:[110,34], dark:[34,24], darkP:.22 });     // 고흥석
-const texMac = granite({ base:'#45464a', blotch:[70,30],  light:[118,34], pink:0,   mid:[74,26],  dark:[16,18], darkP:.30 });     // 마천석
-const bumpM  = bumpTex();
+const GAP_P = { base:'#c5c7c1', blotch:[172,56], light:[208,30], pink:.10, mid:[172,38], dark:[76,30], darkP:.07 };               // 가평석 — 뽀얀 회백 (블룸 한계 아래로)
+const GOH_P = { base:'#6e7173', blotch:[104,44], light:[148,40], pink:0,   mid:[110,34], dark:[34,24], darkP:.22 };               // 고흥석
+const MAC_P = { base:'#45464a', blotch:[70,30],  light:[118,34], pink:0,   mid:[74,26],  dark:[16,18], darkP:.30 };               // 마천석
+const bumpM    = bumpTex();
+const sparkleM = sparkleTex();
+const stoneNrm = stoneNormalTex();
+
+/* idle 지연 작업 큐 — 첫 프레임 후 하나씩 실행 */
+const lazyTasks = [];
+let lazyDone = false;
+function runLazy(){
+  const t = lazyTasks.shift();
+  if (!t){ lazyDone = true; return; }
+  t();
+  /* rIC는 헤드리스·가상시간에서 발화하지 않을 수 있다 — 타이머로 간격만 준다 */
+  setTimeout(runLazy, 32);
+}
 
 /* ============ 렌더러 · 씬 ============ */
 const renderer = new THREE.WebGLRenderer({ canvas, antialias:true, alpha:false, powerPreference:'high-performance' });
@@ -253,9 +343,13 @@ const TOPY  = BASE + 5*PITCH + .60;
 const group = new THREE.Group();
 scene.add(group);
 
+/* 원석·조각 공유 재질 — bumpMap 대신 노멀맵(저주파 블롭+중간 주파 입자 합성),
+   운모 스파클은 roughnessMap으로 (기저 거칠기 .88을 맵에 인코딩, roughness=1) */
 const material = new THREE.MeshStandardMaterial({
-  map: albedo, bumpMap: bumpM, bumpScale: .055,
-  color: 0xffffff, roughness: .95, metalness: 0, envMapIntensity: .55,
+  map: albedo,
+  normalMap: stoneNrm, normalScale: new THREE.Vector2(.55, .55),
+  roughnessMap: sparkleM,
+  color: 0xffffff, roughness: 1.0, metalness: 0, envMapIntensity: .55,
 });
 
 const pieces = [];
@@ -519,14 +613,14 @@ scene.add(show);
 
 const showTiles = [];
 const SLOTX = [-2.85, -.95, .95, 2.85];
-[ albedo, texGap, texGoh, texMac ].forEach((tex, i) => {
-  const m = new THREE.Mesh(
-    new THREE.BoxGeometry(1.28, 1.28, .07),
-    new THREE.MeshStandardMaterial({ map: tex, color: 0xc2c2c2, bumpMap: bumpM, bumpScale: .006,
-      roughness: .52, metalness: 0, envMapIntensity: .35 })
+/* 포천석(albedo)만 즉시, 나머지 3종은 idle 큐에서 생성해 교체 (u≥8 전까지 안 보임) */
+[ () => albedo, () => granite(GAP_P), () => granite(GOH_P), () => granite(MAC_P) ].forEach((mkTex, i) => {
+  const mat = new THREE.MeshStandardMaterial({ map: albedo, color: 0xc2c2c2, bumpMap: bumpM, bumpScale: .006,
+      roughness: .52, metalness: 0, envMapIntensity: .35 });
     /* color < 1 — 전역 key·rim·fill 디렉셔널이 쇼케이스까지 닿아 합산 휘도가
        블룸 임계값을 넘는 것을 막는다 (가평석 백화 현상) */
-  );
+  if (i > 0) lazyTasks.push(() => { mat.map = mkTex(); mat.needsUpdate = true; });
+  const m = new THREE.Mesh(new THREE.BoxGeometry(1.28, 1.28, .07), mat);
   m.position.set(0, 0, .60 - i*.18);      // 포천석이 맨 앞 — 다이브 연속성
   show.add(m);
   showTiles.push({ mesh: m, slot: SLOTX[i], z0: .60 - i*.18, i });
@@ -541,7 +635,7 @@ scene.add(showKey, showKey.target);
 const key = new THREE.DirectionalLight(0xfff2df, 4.6);
 key.position.set(-5.0, 7.2, 5.6);
 key.castShadow = true;
-key.shadow.mapSize.set(1024, 1024);
+key.shadow.mapSize.set(lowTier ? 512 : 1024, lowTier ? 512 : 1024);
 key.shadow.camera.near = 1; key.shadow.camera.far = 60;
 key.shadow.camera.left = -12; key.shadow.camera.right = 12;
 key.shadow.camera.top = 14;   key.shadow.camera.bottom = -8;
@@ -608,7 +702,7 @@ if (!reduced && forcedP === null){
 
 function resize(){
   const w = stage.clientWidth, h = stage.clientHeight;
-  const dpr = Math.min(devicePixelRatio, 1.75);
+  const dpr = Math.min(devicePixelRatio, lowTier ? 1.35 : 1.75);
   renderer.setPixelRatio(dpr); renderer.setSize(w, h, false);
   composer.setPixelRatio(dpr); composer.setSize(w, h); bloom.setSize(w, h);
   camera.aspect = w / h; camera.updateProjectionMatrix();
@@ -644,9 +738,22 @@ let visible = true;
 new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { threshold:0 }).observe(stage);
 
 /* ============ 루프 ============ */
-const cur = { px:0, py:0, spin:0 };
-let last = -1, shown = false, loadT = 0, prevY = 0;
+/* 초기 자전을 목표(-0.54)에서 살짝 벗어나게 — 로드 직후 미세한 도킹 회전.
+   ?p 검증 모드에서는 0(기존과 동일)으로 두어 스크린샷 비교를 깨지 않는다. */
+const cur = { px:0, py:0, spin: forcedP !== null ? 0 : -0.40 };
+let last = -1, shown = false, prevY = 0;
 function damp(a,b,l,dt){ return b + (a-b) * Math.exp(-l*dt); }
+
+/* 로더 — 실제 마일스톤(폰트·지연 텍스처) 기반 진행률 + 원석 도착 연출 */
+let loadE = 0, bootAt = -1, fontsReady = false;
+document.fonts.ready.then(() => { fontsReady = true; });
+let arriveAt = forcedP !== null ? -1 : 0;   // -1 = 즉시 완료 · 0 = 대기 · >0 = 시작 시각
+function easeArrive(){
+  if (arriveAt < 0) return 1;
+  if (!arriveAt) return 0;
+  const t = clamp01((last - arriveAt) / 1400);
+  return 1 - Math.pow(1 - t, 3);
+}
 
 function frame(now){
   requestAnimationFrame(frame);
@@ -667,6 +774,7 @@ function frame(now){
   const base   = plateau(fr);
   const tSeg   = SEG_EASE[si](base);
   const stageF = si + tSeg;
+  const heroT   = clamp01(u + 1);            // 히어로 스크롤 진행 (u -1..0) — 첫 휠부터 반응
   const diveK   = smooth(clamp01(u - 7));
   const spreadK = smooth(clamp01(u - 8));
   const drift   = clamp01(u - 6) * (1 - diveK);
@@ -682,7 +790,10 @@ function frame(now){
   }
 
   /* ---- 조각 ---- */
-  core.visible = stageF <= 0;   // 조립 상태 = 단일 원석 메시, 분리 시작 = 조각 36개
+  /* 조립 상태 = 단일 원석 메시. 교대는 데드존 초입(uc .02) — 분리가 시작되는
+     프레임(u≈.35)에 교대하면 혹시 있을 1프레임 셰이딩 차이가 움직임과 겹쳐
+     눈에 띈다. 정지·밀착 상태에서 미리 바꿔치기한다. */
+  core.visible = uc <= 0.02;
   const A = KEYS[si], B = KEYS[si+1];
   const sg = STAGGER[si];
   for (const pc of pieces){
@@ -697,13 +808,19 @@ function frame(now){
 
   /* ---- 표면 ---- */
   const fin = clamp01((stageF - 1) / 1.5);
-  material.roughness       = mix(.95, .30, fin);
-  material.bumpScale       = mix(.055, .006, fin);
+  material.roughness       = mix(1.0, .33, fin);    // × 스파클맵 기저 .93 ≈ 유효 .93→.31
+  material.normalScale.setScalar(mix(.55, .06, fin));
   material.envMapIntensity = mix(.55, 1.15, fin);
 
+  /* 유휴 모션 — 시간 기반 결정적. 마우스가 없어도 원석이 숨을 쉰다. */
   const spinAmt = 1 - clamp01(stageF / 2.6);
-  cur.spin = damp(cur.spin, (-0.62 + stageF*.32)*spinAmt + cur.px*.30*spinAmt, 2.6, dt);
+  const idleSpin = Math.sin(now*.00035) * .045;              // 주기 ~18s, ±2.6°
+  cur.spin = damp(cur.spin,
+    (-0.54 - .08*heroT + stageF*.32)*spinAmt + (cur.px*.30 + idleSpin)*spinAmt, 2.6, dt);
   group.rotation.y = cur.spin;
+  const bobAmt = 1 - clamp01(stageF / 1.2);                  // 마감 정렬 전에 소멸
+  group.position.y = Math.sin(now*.00022) * .04 * bobAmt;
+  group.scale.setScalar(mix(.965, 1, easeArrive()));         // 로더 완료 후 도착 연출
 
   /* ---- 건물 조립 ---- */
   const bk = clamp01(stageF - 5);
@@ -717,6 +834,7 @@ function frame(now){
   }
   scene.fog.density = mix(.030, .013, bk);
   finale.intensity  = bk * 1.25;
+  rim.intensity     = mix(2.8, 2.3, clamp01(stageF));   // 히어로 — 윤곽광을 키워 배경과 분리
 
   /* ---- 석종 쇼케이스 ---- */
   show.visible = u > 7.96;
@@ -734,9 +852,10 @@ function frame(now){
 
   /* ---- 카메라 — 구간별 보간 (이전 방식) ---- */
   if (stageF < 3){
-    /* 원석 → 할석 → 마감 정렬 그리드 */
+    /* 히어로 돌리-인(u -1..0, 첫 휠부터 반응) → 원석 → 할석 → 마감 정렬 그리드 */
+    const hIn = 1 - Math.pow(1 - heroT, 2);
     const k = stageF / 3;
-    _cp.set(mix(.3,0,k), mix(.7,3.6,k), mix(11.2,8.6,k));
+    _cp.set(mix(.3,0,k), mix(mix(.95,.7,hIn),3.6,k), mix(mix(12.3,11.2,hIn),8.6,k));
     _la.set(mix(-1.7,0,k), mix(.15,.1,k), 0);
   } else if (stageF < 4){
     /* 재단 야적장 — 큰 규격이 앞줄이라 시야를 넓게 든다 */
@@ -778,7 +897,9 @@ function frame(now){
   camera.position.copy(_cp);
   camera.lookAt(_la);
 
-  reveal.position.set(cur.px*4.4, 1.2 - cur.py*2.8, 3.8);
+  /* 작업등 — 마우스 추종 + 유휴 리사주 드리프트 (입력이 없어도 하이라이트가 파셋을 순회) */
+  reveal.position.set(cur.px*4.4 + Math.sin(now*.0007)*1.2,
+                      1.2 - cur.py*2.8 + Math.cos(now*.0005)*.6, 3.8);
   reveal.intensity = mix(20, 5, clamp01(stageF/3.2));
 
   if (DBG.has('nobloom')) renderer.render(scene, camera);
@@ -792,20 +913,32 @@ function frame(now){
   railLis.forEach(li => li.classList.toggle('is-on', +li.dataset.c === chapter));
 
   /* ---- 로더 ---- */
-  if (!shown){ shown = true; canvas.classList.add('is-ready'); stage.classList.add('gl-live'); }
+  if (!shown){
+    shown = true; canvas.classList.add('is-ready'); stage.classList.add('gl-live');
+    setTimeout(runLazy, 60);   // 첫 프레임 이후 지연 텍스처 생성 시작
+  }
   if (loadEl.isConnected){
     if (forcedP !== null){
       loadEl.remove();
+      document.body.classList.add('hero-in');
       const poster = stage.querySelector('.stage__poster');   // ⚠️ 포스터를 안 지우면 캔버스 위에 유령상이 겹친다
       if (poster) poster.remove();
     }
     else {
-      loadT += dt;
-      const e = clamp01(loadT / .8);
-      if (loadN)   loadN.textContent = Math.round(e*100);
-      if (loadBar) loadBar.style.width = (e*100) + '%';
-      if (e >= 1 && !loadEl.classList.contains('is-done')){
+      /* 진행률 = 실제 마일스톤(첫 프레임 40% · 폰트 35% · 지연 텍스처 25%).
+         경과시간 기반 상승(초당 120%)이 최소 표시 시간을 겸한다 — 프레임 누적이
+         아니라 벽시계 기준이라 저FPS·헤드리스에서도 멈추지 않는다. 3s 강제 완료. */
+      if (bootAt < 0) bootAt = now;
+      const elapsed = (now - bootAt) / 1000;
+      let goal = .4 + (fontsReady ? .35 : 0) + (lazyDone ? .25 : 0);
+      if (elapsed > 3) goal = 1;
+      loadE = Math.max(loadE, Math.min(goal, elapsed * 1.2));
+      if (loadN)   loadN.textContent = Math.round(loadE*100);
+      if (loadBar) loadBar.style.width = (loadE*100) + '%';
+      if ((loadE >= .995 || elapsed > 3.2) && !loadEl.classList.contains('is-done')){
         loadEl.classList.add('is-done');
+        document.body.classList.add('hero-in');   // 타이포 스태거 리빌 시작
+        arriveAt = now;                           // 원석 도착 연출(스케일 도킹) 시작
         setTimeout(() => loadEl.remove(), 1100);
         const poster = stage.querySelector('.stage__poster');
         if (poster) setTimeout(() => poster.remove(), 900);

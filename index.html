@@ -45,6 +45,12 @@
 </script>
 </head>
 <body>
+<script>
+/* 히어로 타이포 리빌 준비 — JS가 있어야만 숨긴다(무JS 환경에선 항상 보임).
+   main.js가 로더 완료 시 hero-in을 붙인다. 3초 백스톱: 모듈 로드 실패 대비. */
+document.body.classList.add('hero-pre');
+setTimeout(function(){ document.body.classList.add('hero-in'); }, 3000);
+</script>
 
 <!-- 로딩 -->
 <div class="load" id="load">
